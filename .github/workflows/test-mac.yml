@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - run: |
-          gh run download 52724711184 -R ${{ github.repository }} -n NAHEE-DRIVER-Mac
+          gh run download 52733754740 -R ${{ github.repository }} -n NAHEE-DRIVER-Mac
           curl -sSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz
           echo 0000 > install-password.txt
           pip install pillow ziglang

@@ -4,6 +4,9 @@ name: build
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: windows or macos, empty for both
 
 permissions:
   contents: read
@@ -61,6 +64,7 @@ jobs:
             ./flutter/macos/Runner/bridge_generated.h
 
   windows:
+    if: inputs.only != 'macos'
     needs: bridge
     runs-on: windows-2022
     steps:
@@ -165,8 +169,9 @@ jobs:
           if ((Get-FileHash "$env:LOCALAPPDATA\nahee-driver\pictures\test.png").Hash -ne (Get-FileHash test.png).Hash) { throw 'picture was not unpacked' }
 
   macos:
+    if: inputs.only != 'windows'
     needs: bridge
-    runs-on: macos-26
+    runs-on: macos-15 # RustDesk uses macos-26, which often has no free runner
     env:
       MIN_MACOS: "12.3"
     steps:

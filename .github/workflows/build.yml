@@ -92,7 +92,6 @@ jobs:
           architecture: x64
       - name: Replace engine with the RustDesk one
         run: |
-          flutter doctor -v
           flutter precache --windows
           Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
           if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
@@ -105,7 +104,11 @@ jobs:
           cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $root
           cd $root && git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
       - working-directory: flutter
-        run: flutter pub get --enforce-lockfile
+        run: |
+          flutter pub get --enforce-lockfile
+          # Fails on a Dart error now rather than after the hour of Rust below
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/status_picture.dart lib/common.dart lib/models/model.dart lib/models/server_model.dart
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         with:
           toolchain: "1.75"
@@ -148,6 +151,13 @@ jobs:
           if ($v -ne '1.5.5') { throw "unexpected version '$v'" }
           $p = (Get-Item .\rustdesk\NAHEE-DRIVER.exe).VersionInfo.ProductName
           if ($p -ne 'NAHEE-DRIVER') { throw "unexpected product name '$p'" }
+      - name: Check add_pictures.py
+        run: |
+          pip3 install lief==1.0.0
+          Copy-Item res/tray-icon.ico test.png
+          python nahee-driver/add_pictures.py out/NAHEE-DRIVER-Windows.exe test.exe . test.png
+          Start-Process .\test.exe -ArgumentList '--version' -Wait
+          if ((Get-FileHash "$env:LOCALAPPDATA\nahee-driver\pictures\test.png").Hash -ne (Get-FileHash test.png).Hash) { throw 'picture was not unpacked' }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: NAHEE-DRIVER-Windows

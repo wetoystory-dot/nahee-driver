@@ -1,0 +1,48 @@
+"""Rebrands a RustDesk checkout as NAHEE-DRIVER. Run from the root of the checkout."""
+import pathlib
+import shutil
+
+# shortcut: no space, RustDesk's installer rejects names with one (validate_install_app_name)
+NAME = "NAHEE-DRIVER"
+LOWER = NAME.lower()
+BUNDLE_ID = "com.naheedriver.app"
+
+EDITS = [
+    ("libs/hbb_common/src/config.rs",
+     'APP_NAME: RwLock<String> = RwLock::new("RustDesk"',
+     f'APP_NAME: RwLock<String> = RwLock::new("{NAME}"'),
+    # Windows
+    ("Cargo.toml", 'ProductName = "RustDesk"', f'ProductName = "{NAME}"'),
+    ("Cargo.toml", 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{NAME}"'),
+    ("libs/portable/Cargo.toml", 'ProductName = "RustDesk"', f'ProductName = "{NAME}"'),
+    ("libs/portable/Cargo.toml", 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{NAME}"'),
+    ("libs/portable/Cargo.toml", 'OriginalFilename = "rustdesk.exe"', f'OriginalFilename = "{NAME}.exe"'),
+    ("libs/portable/src/main.rs", 'APP_PREFIX: &str = "rustdesk"', f'APP_PREFIX: &str = "{LOWER}"'),
+    ("flutter/windows/runner/Runner.rc", '"RustDesk Remote Desktop"', f'"{NAME}"'),
+    ("flutter/windows/runner/Runner.rc", '"ProductName", "RustDesk"', f'"ProductName", "{NAME}"'),
+    ("flutter/windows/runner/Runner.rc", '"rustdesk.exe"', f'"{NAME}.exe"'),
+    # macOS
+    ("build.py", "Release/RustDesk.app/Contents/MacOS/')", f"Release/{NAME}.app/Contents/MacOS/')"),
+    ("flutter/macos/Runner/Configs/AppInfo.xcconfig", "PRODUCT_NAME = RustDesk", f"PRODUCT_NAME = {NAME}"),
+    ("flutter/macos/Runner/Info.plist", "<string>com.carriez.rustdesk</string>", f"<string>{BUNDLE_ID}</string>"),
+    ("flutter/macos/Runner/Info.plist", "<string>rustdesk</string>", f"<string>{LOWER}</string>"),
+]
+# Appears once per build configuration
+PBXPROJ = "flutter/macos/Runner.xcodeproj/project.pbxproj"
+
+here = pathlib.Path(__file__).resolve().parent
+
+
+def replace(path, old, new, count=1):
+    p = pathlib.Path(path)
+    data = p.read_bytes()
+    found = data.count(old.encode())
+    assert found == count, f"{path}: expected {count} of {old!r}, found {found}"
+    p.write_bytes(data.replace(old.encode(), new.encode()))
+
+
+for edit in EDITS:
+    replace(*edit)
+replace(PBXPROJ, "PRODUCT_BUNDLE_IDENTIFIER = com.carriez.rustdesk;", f"PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};", 3)
+shutil.copytree(here / "overlay", ".", dirs_exist_ok=True)
+print("patched", NAME)

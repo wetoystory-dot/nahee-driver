@@ -1,5 +1,7 @@
 # NAHEE DRIVER
 
+제작: @toy_stark
+
 [RustDesk](https://github.com/rustdesk/rustdesk) 1.5.5에 이름과 아이콘을 바꾸고 연결 화면 사진을 넣은 원격 제어 프로그램입니다. RustDesk 팀의 공식 제품이 아닙니다.
 
 - 원본 소스: https://github.com/rustdesk/rustdesk/tree/1.5.5

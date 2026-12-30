@@ -11,6 +11,7 @@ Future<bool> confirmInstallPassword(BuildContext context) async {
   if (!file.existsSync()) return true;
   final password = file.readAsStringSync().trim();
   final input = TextEditingController();
+  final focus = FocusNode();
   String? error;
   final confirmed = await showDialog<bool>(
       context: context,
@@ -19,6 +20,8 @@ Future<bool> confirmInstallPassword(BuildContext context) async {
               if (input.text.trim() == password) {
                 Navigator.of(context).pop(true);
               } else {
+                input.clear();
+                focus.requestFocus();
                 setState(() => error = '비밀번호가 맞지 않습니다. 다시 입력해주세요.');
               }
             }
@@ -27,8 +30,10 @@ Future<bool> confirmInstallPassword(BuildContext context) async {
               title: const Text('NAHEE DRIVER 설치'),
               content: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Text('당신만의 비밀번호를 입력해주세요!\n당신은 이미 비밀번호를 알고 있습니다:)'),
+                const SizedBox(height: 12),
                 TextField(
                     controller: input,
+                    focusNode: focus,
                     autofocus: true,
                     obscureText: true,
                     onSubmitted: (_) => submit(),

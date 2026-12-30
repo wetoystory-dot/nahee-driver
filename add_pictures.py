@@ -37,12 +37,16 @@ rcdata = next((c for c in pe.resources.childs if c.id == RT_RCDATA), None) or no
     pe.resources, lief.PE.ResourceDirectory(RT_RCDATA))
 package = node(rcdata, lief.PE.ResourceDirectory(0), "RDPKG")
 node(package, lief.PE.ResourceData(list(data), 0)).id = EN_US
+# lief counts the named entry as a numbered one, and Windows then cannot find it
+rcdata.numberof_name_entries += 1
+rcdata.numberof_id_entries -= 1
 config = lief.PE.Builder.config_t()
 config.resources = True
 pe.write(exe_out, config)
 
 written = lief.PE.parse(exe_out)  # keep it alive: its nodes point into it
-found = [bytes(lang.content) for t in written.resources.childs if t.id == RT_RCDATA
+found = [bytes(lang.content) for t in written.resources.childs
+         if t.id == RT_RCDATA and t.numberof_name_entries == 1
          for n in t.childs if n.has_name and n.name == "RDPKG" for lang in n.childs]
 assert found == [data], "the package did not survive writing"
 print("added", [pathlib.Path(p).name for p in pictures])

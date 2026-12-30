@@ -35,6 +35,18 @@ EDITS = [
      "RustDesk 서비스를 설치하려고 합니다"),
     ("src/platform/privileges_scripts/uninstall.scpt", "RustDesk wants to unload daemon",
      "RustDesk 서비스를 끄려고 합니다"),
+    ("src/lang/ko.rs", "    ].iter().cloned().collect();",
+     '        ("Requesting account auth", "로그인 창을 여는 중입니다"),\n'
+     '        ("Waiting account auth", "브라우저에서 로그인해 주세요"),\n'
+     '        ("Login account auth", "로그인하는 중입니다"),\n    ].iter().cloned().collect();'),
+    # The public server sends this one in English
+    ("flutter/lib/common.dart", "    if (text.indexOf('Failed') == 0 && text.indexOf(': ') > 0) {",
+     "    if (text.contains('log in before connecting')) {\n"
+     "      return '연결을 거는 쪽에서 먼저 로그인해야 합니다. 무료입니다.\\n\\n'\n"
+     "          '1. 첫 화면 오른쪽 위 메뉴(≡)를 누릅니다.\\n'\n"
+     "          '2. \"계정\"에서 \"로그인\"을 누릅니다.\\n'\n"
+     "          '3. Google 계정으로 로그인한 뒤 다시 연결합니다.';\n    }\n"
+     "    if (text.indexOf('Failed') == 0 && text.indexOf(': ') > 0) {"),
     # Maker credit. RustDesk stays named and its copyright stays: the AGPL requires both.
     ("src/lang/ko.rs", '"RustDesk 제공"', '"제작 @toy_stark · RustDesk 기반"'),
     ("src/lang/ko.rs", '("Slogan_tip", "', '("Slogan_tip", "제작: @toy_stark\\n'),

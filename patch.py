@@ -24,6 +24,14 @@ EDITS = [
     ("flutter/macos/Runner/Configs/AppInfo.xcconfig", "PRODUCT_NAME = RustDesk", f"PRODUCT_NAME = {NAME}"),
     ("flutter/macos/Runner/Info.plist", "<string>com.carriez.rustdesk</string>", f"<string>{BUNDLE_ID}</string>"),
     ("flutter/macos/Runner/Info.plist", "<string>rustdesk</string>", f"<string>{LOWER}</string>"),
+    # Program name in the title bar of the main and install windows
+    ("flutter/lib/desktop/widgets/tabbar_widget.dart", '"RustDesk",', '"NAHEE DRIVER",'),
+    ("flutter/lib/desktop/widgets/tabbar_widget.dart", "offstage: kUseCompatibleUiMode || isMacOS,",
+     "offstage: kUseCompatibleUiMode || (isMacOS && !showTitle),"),
+    ("flutter/lib/desktop/pages/desktop_tab_page.dart", "controller: tabController,",
+     "controller: tabController,\n              showTitle: true,"),
+    ("flutter/lib/desktop/pages/install_page.dart", "DesktopTab(controller: tabController)",
+     "DesktopTab(controller: tabController, showTitle: true)"),
     # Pictures, see overlay/flutter/lib/status_picture.dart
     ("flutter/lib/common.dart", "import 'package:flutter_hbb/main.dart';",
      "import 'package:flutter_hbb/main.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),

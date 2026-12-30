@@ -107,7 +107,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           # Fails on a Dart error now rather than after the hour of Rust below
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib/status_picture.dart lib/common.dart lib/models/model.dart lib/models/server_model.dart
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/status_picture.dart lib/common.dart lib/models/model.dart lib/models/server_model.dart lib/desktop/widgets/tabbar_widget.dart lib/desktop/pages/desktop_tab_page.dart lib/desktop/pages/install_page.dart
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         with:

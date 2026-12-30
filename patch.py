@@ -24,6 +24,19 @@ EDITS = [
     ("flutter/macos/Runner/Configs/AppInfo.xcconfig", "PRODUCT_NAME = RustDesk", f"PRODUCT_NAME = {NAME}"),
     ("flutter/macos/Runner/Info.plist", "<string>com.carriez.rustdesk</string>", f"<string>{BUNDLE_ID}</string>"),
     ("flutter/macos/Runner/Info.plist", "<string>rustdesk</string>", f"<string>{LOWER}</string>"),
+    # Korean whatever the computer's language is, until another one is picked in the settings
+    ("src/lang.rs", "let mut lang = saved_lang.to_lowercase();",
+     'let mut lang = if saved_lang.is_empty() { "ko".to_owned() } else { saved_lang.to_lowercase() };'),
+    ("flutter/macos/Runner/Info.plist", "Capture video from the camera for the purpose of remote camera viewing.",
+     "원격에서 카메라 화면을 볼 때 카메라를 사용합니다."),
+    ("flutter/macos/Runner/Info.plist", "Record the sound from microphone for the purpose of the remote desktop.",
+     "원격 연결에서 소리를 전달할 때 마이크를 사용합니다."),
+    # Maker credit. RustDesk stays named and its copyright stays: the AGPL requires both.
+    ("src/lang/ko.rs", '"RustDesk 제공"', '"제작 @toy_stark · RustDesk 기반"'),
+    ("src/lang/ko.rs", '("Slogan_tip", "', '("Slogan_tip", "제작: @toy_stark\\n'),
+    ("flutter/lib/common.dart", "?.copyWith(fontSize: 9, decoration: TextDecoration.underline),",
+     "?.copyWith(fontSize: 11, decoration: TextDecoration.underline),"),
+    ("flutter/windows/runner/Runner.rc", '"CompanyName", "Purslane Tech Pte. Ltd."', '"CompanyName", "@toy_stark"'),
     # Program name in the title bar of the main and install windows
     ("flutter/lib/desktop/widgets/tabbar_widget.dart", '"RustDesk",', '"NAHEE DRIVER",'),
     ("flutter/lib/desktop/widgets/tabbar_widget.dart", "offstage: kUseCompatibleUiMode || isMacOS,",

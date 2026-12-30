@@ -1,7 +1,7 @@
 """Wraps NAHEE-DRIVER.app in an installer app that asks for a password first. Runs on Linux.
 
 mac_installer.py NAHEE-DRIVER-Mac-app.zip OUT.zip RCODESIGN install-password.txt PICTURE.png...
-The password and pictures are not in the repository.
+The password and pictures are not in the repository. Needs: pip install ziglang
 """
 import pathlib
 import plistlib
@@ -14,7 +14,7 @@ app_zip, out, rcodesign, password, *pictures = sys.argv[1:]
 NAME = "Install NAHEE-DRIVER"
 
 SCRIPT = r'''#!/bin/sh
-cd "$(dirname "$0")/../Resources" || exit 1
+cd "$(dirname "$0")" || exit 1
 
 dialog() { # text, buttons and other options
   /usr/bin/osascript - "$1" "$PWD/AppIcon.icns" <<EOF
@@ -67,9 +67,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (resources / "install-password.txt").write_text(pathlib.Path(password).read_text().strip() + "\n")
     for picture in pictures:
         shutil.copy(picture, resources / "pictures")
-    script = contents / "MacOS/install"
-    script.write_text(SCRIPT)
-    script.chmod(0o755)
+    (resources / "install.sh").write_text(SCRIPT)
+    subprocess.run([sys.executable, "-m", "ziglang", "cc", "-target", "aarch64-macos.12.3", "-Os", "-o",
+                    contents / "MacOS/install", pathlib.Path(__file__).with_name("mac_launcher.c")], check=True)
     (contents / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "com.naheedriver.installer", "CFBundleName": NAME, "CFBundleExecutable": "install",
         "CFBundleIconFile": "AppIcon.icns", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.5.5",

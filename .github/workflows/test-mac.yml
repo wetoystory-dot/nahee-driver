@@ -27,7 +27,7 @@ jobs:
       - run: |
           curl -sSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz
           echo 0000 > install-password.txt
-          pip install pillow
+          pip install pillow ziglang
           python3 -c "from PIL import Image,ImageDraw
           for n,c in (('main','purple'),('connecting','orange'),('connected','green')): Image.new('RGB',(300,350),c).save(n+'.png')"
           python3 mac_installer.py app.zip mac.zip apple-codesign-*/rcodesign install-password.txt main.png connecting.png connected.png

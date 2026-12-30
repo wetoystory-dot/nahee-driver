@@ -21,7 +21,7 @@ jobs:
           gh run download 52708190732 -R ${{ github.repository }} -n NAHEE-DRIVER-Windows -D out
           pip3 install lief==1.0.0 brotli pillow
           python -c "from PIL import Image,ImageDraw`nfor n,c,s in (('connecting','orange',(960,540)),('connected','green',(960,540)),('start','purple',(600,699)),('main','blue',(443,516))):`n  i=Image.new('RGB',s,c); ImageDraw.Draw(i).text((30,30),n,fill='white',font_size=80); i.save(n+'.png')"
-          Set-Content install-password.txt 0000
+          Set-Content install-password.txt '0000'
           python nahee-driver/add_pictures.py out/NAHEE-DRIVER-Windows.exe NAHEE-DRIVER-install.exe rd main.png connecting.png connected.png start.png install-password.txt
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(int f,int x,int y,int d,int e);public static void Click(int x,int y){SetCursorPos(x,y);System.Threading.Thread.Sleep(200);mouse_event(2,0,0,0,0);mouse_event(4,0,0,0,0);}}'

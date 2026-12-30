@@ -24,7 +24,26 @@ EDITS = [
     ("flutter/macos/Runner/Configs/AppInfo.xcconfig", "PRODUCT_NAME = RustDesk", f"PRODUCT_NAME = {NAME}"),
     ("flutter/macos/Runner/Info.plist", "<string>com.carriez.rustdesk</string>", f"<string>{BUNDLE_ID}</string>"),
     ("flutter/macos/Runner/Info.plist", "<string>rustdesk</string>", f"<string>{LOWER}</string>"),
+    # Program name in the title bar of the main and install windows
+    ("flutter/lib/desktop/widgets/tabbar_widget.dart", '"RustDesk",', '"NAHEE DRIVER",'),
+    ("flutter/lib/desktop/widgets/tabbar_widget.dart", "offstage: kUseCompatibleUiMode || isMacOS,",
+     "offstage: kUseCompatibleUiMode || (isMacOS && !showTitle),"),
+    ("flutter/lib/desktop/pages/desktop_tab_page.dart", "controller: tabController,",
+     "controller: tabController,\n              showTitle: true,"),
+    ("flutter/lib/desktop/pages/install_page.dart", "DesktopTab(controller: tabController)",
+     "DesktopTab(controller: tabController, showTitle: true)"),
+    # Password before installing on Windows, see overlay/flutter/lib/install_password.dart
+    ("flutter/lib/desktop/pages/install_page.dart", "import 'package:flutter_hbb/common.dart';",
+     "import 'package:flutter_hbb/common.dart';\nimport 'package:flutter_hbb/install_password.dart';"),
+    ("flutter/lib/desktop/pages/install_page.dart", "if (!mounted || !confirmed) return;",
+     "if (!mounted || !confirmed) return;\n      if (!await confirmInstallPassword(this.context)) return;"),
     # Pictures, see overlay/flutter/lib/status_picture.dart
+    ("flutter/lib/desktop/pages/connection_page.dart", "import 'package:flutter_hbb/consts.dart';",
+     "import 'package:flutter_hbb/consts.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),
+    ("flutter/lib/desktop/pages/connection_page.dart", "Flexible(child: _buildRemoteIDTextField(context)),",
+     "Flexible(child: _buildRemoteIDTextField(context)),\n"
+     "                statusPicture('main', width: null, height: 172)?.marginOnly(left: 24) ??\n"
+     "                    const SizedBox(),"),
     ("flutter/lib/common.dart", "import 'package:flutter_hbb/main.dart';",
      "import 'package:flutter_hbb/main.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),
     ("flutter/lib/common.dart", "      String? tag}) {",

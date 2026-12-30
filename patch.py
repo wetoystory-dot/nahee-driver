@@ -31,6 +31,10 @@ EDITS = [
      "원격에서 카메라 화면을 볼 때 카메라를 사용합니다."),
     ("flutter/macos/Runner/Info.plist", "Record the sound from microphone for the purpose of the remote desktop.",
      "원격 연결에서 소리를 전달할 때 마이크를 사용합니다."),
+    ("src/platform/privileges_scripts/install.scpt", "RustDesk wants to install daemon and agent",
+     "RustDesk 서비스를 설치하려고 합니다"),
+    ("src/platform/privileges_scripts/uninstall.scpt", "RustDesk wants to unload daemon",
+     "RustDesk 서비스를 끄려고 합니다"),
     # Maker credit. RustDesk stays named and its copyright stays: the AGPL requires both.
     ("src/lang/ko.rs", '"RustDesk 제공"', '"제작 @toy_stark · RustDesk 기반"'),
     ("src/lang/ko.rs", '("Slogan_tip", "', '("Slogan_tip", "제작: @toy_stark\\n'),
@@ -50,6 +54,11 @@ EDITS = [
      "import 'package:flutter_hbb/common.dart';\nimport 'package:flutter_hbb/install_password.dart';"),
     ("flutter/lib/desktop/pages/install_page.dart", "if (!mounted || !confirmed) return;",
      "if (!mounted || !confirmed) return;\n      if (!await confirmInstallPassword(this.context)) return;"),
+    ("flutter/lib/desktop/pages/install_page.dart", "? () => bind.installRunWithoutInstall()",
+     "? () async {\n                                if (await confirmInstallPassword(context)) {\n"
+     "                                  bind.installRunWithoutInstall();\n                                }\n                              }"),
+    # The "set up your own server" notice means nothing to the people using this
+    ("flutter/lib/desktop/pages/connection_page.dart", "if (!isIncomingOnly) setupServerWidget(),", ""),
     # Pictures, see overlay/flutter/lib/status_picture.dart
     ("flutter/lib/desktop/pages/connection_page.dart", "import 'package:flutter_hbb/consts.dart';",
      "import 'package:flutter_hbb/consts.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),
@@ -75,6 +84,26 @@ EDITS = [
     ("flutter/lib/models/server_model.dart", "cmHiddenTimer = Timer(const Duration(seconds: 3), () {",
      "showStartPopup();\n      cmHiddenTimer = Timer(const Duration(seconds: 6), () {"),
 ]
+# macOS menu bar
+XIB = "flutter/macos/Runner/Base.lproj/MainMenu.xib"
+MENU = {
+    "About APP_NAME": f"{NAME}에 관하여", "Preferences…": "설정…", "Services": "서비스", "Hide APP_NAME": f"{NAME} 가리기",
+    "Hide Others": "기타 가리기", "Show All": "모두 보기", "Quit APP_NAME": f"{NAME} 종료", "APP_NAME": NAME,
+    "Edit": "편집", "Undo": "실행 취소", "Redo": "실행 복귀", "Cut": "오려두기", "Copy": "복사하기", "Paste": "붙여넣기",
+    "Paste and Match Style": "붙여넣고 스타일 일치시킴", "Delete": "삭제", "Select All": "전체 선택",
+    "Find": "찾기", "Find…": "찾기…", "Find and Replace…": "찾아 바꾸기…", "Find Next": "다음 찾기",
+    "Find Previous": "이전 찾기", "Use Selection for Find": "선택 부분으로 찾기", "Jump to Selection": "선택 부분으로 이동",
+    "Spelling and Grammar": "맞춤법 및 문법", "Spelling": "맞춤법", "Show Spelling and Grammar": "맞춤법 및 문법 보기",
+    "Check Document Now": "지금 문서 검사", "Check Spelling While Typing": "입력하는 동안 맞춤법 검사",
+    "Check Grammar With Spelling": "맞춤법과 문법 함께 검사", "Correct Spelling Automatically": "자동으로 맞춤법 수정",
+    "Substitutions": "대치", "Show Substitutions": "대치 보기", "Smart Copy/Paste": "스마트 복사하기/붙여넣기",
+    "Smart Quotes": "스마트 인용", "Smart Dashes": "스마트 대시", "Smart Links": "스마트 링크",
+    "Data Detectors": "데이터 인식기", "Text Replacement": "텍스트 대치", "Transformations": "변환",
+    "Make Upper Case": "대문자로 만들기", "Make Lower Case": "소문자로 만들기", "Capitalize": "첫 글자를 대문자로",
+    "Speech": "말하기", "Start Speaking": "말하기 시작", "Stop Speaking": "말하기 중단",
+    "View": "보기", "Enter Full Screen": "전체 화면 시작", "Window": "윈도우", "Minimize": "최소화",
+    "Zoom": "확대/축소", "Bring All to Front": "모두 앞으로 가져오기", "Help": "도움말",
+}
 PBXPROJ = "flutter/macos/Runner.xcodeproj/project.pbxproj"
 
 here = pathlib.Path(__file__).resolve().parent
@@ -91,5 +120,10 @@ def replace(path, old, new, count=1):
 for edit in EDITS:
     replace(*edit)
 replace(PBXPROJ, "PRODUCT_BUNDLE_IDENTIFIER = com.carriez.rustdesk;", f"PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};", 3)
+xib = pathlib.Path(XIB).read_text(encoding="utf-8")
+for english, korean in MENU.items():
+    assert f'title="{english}"' in xib, english
+    xib = xib.replace(f'title="{english}"', f'title="{korean}"')
+pathlib.Path(XIB).write_text(xib, encoding="utf-8")
 shutil.copytree(here / "overlay", ".", dirs_exist_ok=True)
 print("patched", NAME)

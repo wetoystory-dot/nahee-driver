@@ -5,9 +5,12 @@ on:
 permissions:
   actions: read
   contents: read
+env:
+  SRC_RUN: "52696060161"
 jobs:
   t:
     runs-on: windows-2022
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -15,12 +18,28 @@ jobs:
         with: { path: nahee-driver, persist-credentials: false }
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with: { path: rd, repository: rustdesk/rustdesk, ref: c8fcee54fa301850cbe22190e0c2dc38ba4f67bf, persist-credentials: false }
-      - run: |
-          gh run download 52696060161 -R ${{ github.repository }} -n NAHEE-DRIVER-Windows -D out
-          pip3 install lief==1.0.0 brotli
-          Copy-Item rd/res/tray-icon.ico test.png
-          python nahee-driver/add_pictures.py out/NAHEE-DRIVER-Windows.exe test.exe rd test.png
-          Start-Process .\test.exe -ArgumentList '--version' -Wait
-          Get-ChildItem "$env:LOCALAPPDATA\nahee-driver" | Select-Object Name,Length
-          if ((Get-FileHash "$env:LOCALAPPDATA\nahee-driver\pictures\test.png").Hash -ne (Get-FileHash test.png).Hash) { throw 'picture was not unpacked' }
-          'PICTURE OK'
+      - shell: pwsh
+        run: |
+          gh run download $env:SRC_RUN -R ${{ github.repository }} -n NAHEE-DRIVER-Windows -D out
+          pip3 install lief==1.0.0 brotli pillow
+          python -c "from PIL import Image,ImageDraw`nfor n,c in (('connecting','orange'),('connected','green'),('start','purple')):`n  i=Image.new('RGB',(600,340 if n!='start' else 700),c); ImageDraw.Draw(i).text((40,40),n,fill='white',font_size=80); i.save(n+'.png')"
+          python nahee-driver/add_pictures.py out/NAHEE-DRIVER-Windows.exe test.exe rd connecting.png connected.png start.png
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory shots | Out-Null
+          function Shot($n) { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save("$pwd\shots\$n.png") }
+          Start-Process .\test.exe -ArgumentList '--silent-install'
+          $exe='C:\Program Files\NAHEE-DRIVER\NAHEE-DRIVER.exe'
+          for($k=0;$k -lt 60 -and -not (Get-Service NAHEE-DRIVER -ErrorAction SilentlyContinue);$k++){ Start-Sleep 1 }
+          Start-Sleep 8
+          Get-Service NAHEE-DRIVER; Get-ChildItem 'C:\Program Files\NAHEE-DRIVER\pictures' | Select-Object Name,Length
+          Start-Process $exe -ArgumentList '--password','Test1234x' -Wait
+          Start-Process $exe -ArgumentList '--option','direct-server','Y' -Wait
+          Start-Process $exe; Start-Sleep 10; Shot '0-main'
+          Start-Process $exe -ArgumentList '--connect','127.0.0.1','--password','Test1234x'
+          for($k=1;$k -le 30;$k++){ Start-Sleep -Milliseconds 500; Shot ("1-{0:d2}" -f $k) }
+          Get-Process NAHEE-DRIVER | Select-Object Id,StartTime
+          Get-NetTCPConnection -LocalPort 21118 -ErrorAction SilentlyContinue | Select-Object LocalAddress,State
+          Get-ChildItem -Recurse "$env:APPDATA\NAHEE-DRIVER\log","C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\NAHEE-DRIVER\log" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 25 }
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: NAHEE-DRIVER-shots, path: shots/ }

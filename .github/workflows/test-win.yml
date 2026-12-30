@@ -34,7 +34,7 @@ jobs:
           [U]::Click(634,490); Start-Sleep 2; Shot 'b1-ask'
           $K::SendWait('9999{ENTER}'); Start-Sleep 2; Shot 'b2-wrong'
           if (Test-Path $exe) { throw 'installed with a wrong password' } else { 'WRONG PASSWORD BLOCKED' }
-          [U]::Click(512,370); Start-Sleep -Milliseconds 500; $K::SendWait('^a'); $K::SendWait('0000{ENTER}'); Start-Sleep 1; Shot 'b3-installing'
+          [U]::Click(512,370); Start-Sleep -Milliseconds 500; $K::SendWait('{END}{BACKSPACE 10}'); $K::SendWait('0000{ENTER}'); Start-Sleep 1; Shot 'b3-installing'
           for($k=0;$k -lt 60 -and -not (Get-Service NAHEE-DRIVER -ErrorAction SilentlyContinue);$k++){ Start-Sleep 1 }
           Start-Sleep 12; Shot 'c1-main'; Get-Service NAHEE-DRIVER; Get-ChildItem 'C:\Program Files\NAHEE-DRIVER\pictures' | Select-Object Name
           (Get-Item $exe).VersionInfo | Select-Object CompanyName,ProductName,LegalCopyright | Format-List

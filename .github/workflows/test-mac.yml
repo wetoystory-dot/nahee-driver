@@ -1,0 +1,59 @@
+name: test-mac
+on:
+  push:
+    branches: [test-pack]
+permissions:
+  actions: read
+  contents: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  app:
+    runs-on: macos-26
+    steps:
+      - run: |
+          gh run download 52699615409 -R ${{ github.repository }} -n NAHEE-DRIVER-Mac -D out
+          hdiutil attach out/NAHEE-DRIVER-Mac.dmg -mountpoint /tmp/d
+          ditto -c -k --norsrc --keepParent /tmp/d/NAHEE-DRIVER.app app.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: app, path: app.zip }
+  wrap:
+    needs: app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: app }
+      - run: |
+          curl -sSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz" | tar xz
+          echo 0000 > install-password.txt
+          pip install pillow
+          python3 -c "from PIL import Image,ImageDraw
+          for n,c in (('main','purple'),('connecting','orange'),('connected','green')): Image.new('RGB',(300,350),c).save(n+'.png')"
+          python3 mac_installer.py app.zip mac.zip apple-codesign-*/rcodesign install-password.txt main.png connecting.png connected.png
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: mac, path: mac.zip }
+  try:
+    needs: wrap
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with: { name: mac }
+      - run: |
+          mkdir shots; shot() { screencapture -x "shots/$1.png" || true; }
+          key() { osascript -e "tell application \"System Events\" to $1" || true; }
+          ditto -x -k mac.zip x; A="x/Install NAHEE-DRIVER.app"
+          codesign --verify --deep --strict -vv "$A"; codesign -dv "$A" 2>&1 | head -5
+          codesign --verify --deep --strict -vv "$A/Contents/Resources/NAHEE-DRIVER.app"
+          spctl -a -vv "$A" || true
+          open "$A"; sleep 6; shot 1-ask
+          key 'keystroke "9999"'; key 'key code 36'; sleep 4; shot 2-wrong
+          test ! -e /Applications/NAHEE-DRIVER.app && echo "WRONG PASSWORD BLOCKED"
+          key 'keystroke "0000"'; key 'key code 36'; sleep 10; shot 3-done
+          ls -d /Applications/NAHEE-DRIVER.app && codesign --verify --deep --strict -vv /Applications/NAHEE-DRIVER.app && echo "INSTALLED"
+          ls ~/Pictures/NAHEE-DRIVER
+          key 'key code 36'; sleep 12; shot 4-main; pgrep -lf NAHEE-DRIVER || true
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: NAHEE-DRIVER-macshots, path: shots/ }

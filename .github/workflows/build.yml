@@ -107,7 +107,7 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           # Fails on a Dart error now rather than after the hour of Rust below
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib/status_picture.dart lib/common.dart lib/models/model.dart lib/models/server_model.dart lib/desktop/widgets/tabbar_widget.dart lib/desktop/pages/desktop_tab_page.dart lib/desktop/pages/install_page.dart lib/desktop/pages/connection_page.dart
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/status_picture.dart lib/install_password.dart lib/common.dart lib/models/model.dart lib/models/server_model.dart lib/desktop/widgets/tabbar_widget.dart lib/desktop/pages/desktop_tab_page.dart lib/desktop/pages/install_page.dart lib/desktop/pages/connection_page.dart
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         with:
@@ -235,6 +235,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           test "$("$app/Contents/MacOS/NAHEE-DRIVER" --version)" = 1.5.5
           mkdir out
+          ditto -c -k --norsrc --keepParent "$app" out/NAHEE-DRIVER-Mac-app.zip # for mac_installer.py
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$(readlink -f "$(command -v create-dmg)")"
           create-dmg --volname NAHEE-DRIVER --icon NAHEE-DRIVER.app 200 190 --hide-extension NAHEE-DRIVER.app --window-size 800 400 --app-drop-link 600 185 out/NAHEE-DRIVER-Mac.dmg "$app"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

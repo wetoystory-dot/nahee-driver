@@ -1,6 +1,6 @@
-"""Puts pictures into a built NAHEE-DRIVER-Windows.exe, no rebuild needed.
+"""Puts pictures and install-password.txt into a built NAHEE-DRIVER-Windows.exe, no rebuild needed.
 
-add_pictures.py IN.exe OUT.exe RUSTDESK_CHECKOUT PICTURE.png...   (pip install lief brotli)
+add_pictures.py IN.exe OUT.exe RUSTDESK_CHECKOUT FILE...   (pip install lief brotli)
 The blob is RustDesk's own per-customer package, see libs/portable/src/bin_reader.rs.
 """
 import pathlib

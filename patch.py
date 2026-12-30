@@ -33,6 +33,12 @@ EDITS = [
     ("flutter/lib/desktop/pages/install_page.dart", "DesktopTab(controller: tabController)",
      "DesktopTab(controller: tabController, showTitle: true)"),
     # Pictures, see overlay/flutter/lib/status_picture.dart
+    ("flutter/lib/desktop/pages/connection_page.dart", "import 'package:flutter_hbb/consts.dart';",
+     "import 'package:flutter_hbb/consts.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),
+    ("flutter/lib/desktop/pages/connection_page.dart", "Flexible(child: _buildRemoteIDTextField(context)),",
+     "Flexible(child: _buildRemoteIDTextField(context)),\n"
+     "                statusPicture('main', width: null, height: 172)?.marginOnly(left: 24) ??\n"
+     "                    const SizedBox(),"),
     ("flutter/lib/common.dart", "import 'package:flutter_hbb/main.dart';",
      "import 'package:flutter_hbb/main.dart';\nimport 'package:flutter_hbb/status_picture.dart';"),
     ("flutter/lib/common.dart", "      String? tag}) {",

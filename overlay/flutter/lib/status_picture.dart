@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 
 /// The picture [name].png on this computer, or null when there is none.
 /// Windows: next to the program, put there by add_pictures.py. macOS: ~/Pictures/NAHEE-DRIVER.
-Widget? statusPicture(String name) {
+Widget? statusPicture(String name, {double? width = 480, double? height}) {
   final dir = Platform.isWindows
       ? '${File(Platform.resolvedExecutable).parent.path}/pictures'
       : '${Platform.environment['HOME']}/Pictures/NAHEE-DRIVER';
   final file = File('$dir/$name.png');
   if (!file.existsSync()) return null;
   return Image.file(file,
-      width: 480, errorBuilder: (_, __, ___) => const SizedBox());
+      width: width,
+      height: height,
+      errorBuilder: (_, __, ___) => const SizedBox());
 }
 
 /// On the controlling computer. Clicks go through to the remote screen.

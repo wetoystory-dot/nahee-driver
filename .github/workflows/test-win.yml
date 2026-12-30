@@ -1,0 +1,39 @@
+name: test-win
+on:
+  push:
+    branches: [test-pack]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  t:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { path: nahee-driver, persist-credentials: false }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { path: rd, repository: rustdesk/rustdesk, ref: c8fcee54fa301850cbe22190e0c2dc38ba4f67bf, persist-credentials: false }
+      - shell: pwsh
+        run: |
+          gh run download 52708190732 -R ${{ github.repository }} -n NAHEE-DRIVER-Windows -D out
+          pip3 install lief==1.0.0 brotli pillow
+          python -c "from PIL import Image,ImageDraw`nfor n,c,s in (('connecting','orange',(960,540)),('connected','green',(960,540)),('start','purple',(600,699)),('main','blue',(443,516))):`n  i=Image.new('RGB',s,c); ImageDraw.Draw(i).text((30,30),n,fill='white',font_size=80); i.save(n+'.png')"
+          Set-Content install-password.txt 0000
+          python nahee-driver/add_pictures.py out/NAHEE-DRIVER-Windows.exe NAHEE-DRIVER-install.exe rd main.png connecting.png connected.png start.png install-password.txt
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(int f,int x,int y,int d,int e);public static void Click(int x,int y){SetCursorPos(x,y);System.Threading.Thread.Sleep(200);mouse_event(2,0,0,0,0);mouse_event(4,0,0,0,0);}}'
+          New-Item -ItemType Directory shots | Out-Null
+          function Shot($n) { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save("$pwd\shots\$n.png") }
+          $exe='C:\Program Files\NAHEE-DRIVER\NAHEE-DRIVER.exe'
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+          Start-Process .\NAHEE-DRIVER-install.exe; Start-Sleep 12; Shot 'a1-install'
+          # the accept button is the default-colored one at the lower right: found by its color
+          python -c "from PIL import Image`nim=Image.open('shots/a1-install.png').convert('RGB'); w,h=im.size`npts=[(x,y) for y in range(h) for x in range(w) if im.getpixel((x,y))==(0,113,255)]`nprint(w,h,len(pts), (min(p[0] for p in pts),min(p[1] for p in pts),max(p[0] for p in pts),max(p[1] for p in pts)) if pts else None)"
+          # Tab to the button instead of guessing pixels
+          for($t=1;$t -le 9;$t++){ [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep -Milliseconds 250; Shot "a2-tab$t" }
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: NAHEE-DRIVER-winshots, path: shots/ }

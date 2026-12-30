@@ -4,6 +4,6 @@
 
 - 원본 소스: https://github.com/rustdesk/rustdesk/tree/1.5.5
 - 바꾼 내용: `patch.py`, `overlay/`
-- 연결 화면 사진: 저장소에 넣지 않습니다. 맥은 `~/.nahee-driver/`의 `connecting.png`·`connected.png`를 읽고, 윈도우는 `add_pictures.py`로 설치 파일에 `start.png` 등을 넣습니다.
+- 연결 화면 사진: 저장소에 넣지 않습니다. 맥은 `~/Pictures/NAHEE-DRIVER/`의 `connecting.png`·`connected.png`를 읽고, 윈도우는 `add_pictures.py`로 설치 파일에 `start.png` 등을 넣습니다.
 - 빌드: Actions → build → Run workflow (Windows x64, macOS Apple Silicon)
 - 라이선스: AGPL-3.0 (원본과 동일)

@@ -4,11 +4,11 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 
 /// The picture [name].png on this computer, or null when there is none.
-/// Windows: next to the program, put there by add_pictures.py. macOS: ~/.nahee-driver.
+/// Windows: next to the program, put there by add_pictures.py. macOS: ~/Pictures/NAHEE-DRIVER.
 Widget? statusPicture(String name) {
   final dir = Platform.isWindows
       ? '${File(Platform.resolvedExecutable).parent.path}/pictures'
-      : '${Platform.environment['HOME']}/.nahee-driver';
+      : '${Platform.environment['HOME']}/Pictures/NAHEE-DRIVER';
   final file = File('$dir/$name.png');
   if (!file.existsSync()) return null;
   return Image.file(file,
